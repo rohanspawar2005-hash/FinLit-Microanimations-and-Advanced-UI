@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinLit — Micro & Macro Animation Showcase</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════ */
+:root {
+  --bg:          #F7F7F5;
+  --white:       #FFFFFF;
+  --black:       #111111;
+  --green:       #2D6A4F;
+  --green-l:     #EAF4EE;
+  --red:         #C0392B;
+  --red-l:       #FDECEA;
+  --amber:       #B7791F;
+  --amber-l:     #FEF3DC;
+  --muted:       #8A8A8A;
+  --border:      #E8E8E6;
+  --gray-l:      #EFEFED;
+  --page-bg:     #0F0F0F;
+  --panel:       #1A1A1A;
+  --panel2:      #242424;
+  --accent:      #2D6A4F;
+  --accent-glow: rgba(45,106,79,0.35);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: var(--page-bg);
+  color: #F0F0F0;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════ */
+.page-header {
+  padding: 60px 60px 0;
+  border-bottom: 1px solid #222;
+  background: var(--page-bg);
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(20px);
+}
+.header-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding-bottom: 40px;
+}
+.brand {
+  font-size: 13px; font-weight: 700; color: var(--accent);
+  letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 10px;
+}
+.page-title {
+  font-size: 42px; font-weight: 900; letter-spacing: -1.5px; color: white;
+  line-height: 1.05;
+}
+.page-sub { font-size: 14px; color: var(--muted); font-weight: 500; margin-top: 8px; line-height: 1.6; }
+.marks-badge {
+  background: var(--accent); color: white;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
+  padding: 6px 14px; border-radius: 99px; text-transform: uppercase;
+  white-space: nowrap; margin-top: 4px;
+}
+
+/* Nav tabs */
+.nav-tabs {
+  display: flex; gap: 0;
+  overflow-x: auto; scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab {
+  padding: 16px 24px; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s; white-space: nowrap;
+}
+.nav-tab:hover { color: white; }
+.nav-tab.active { color: white; border-bottom-color: var(--accent); }
+
+/* Content */
+.content { padding: 60px; }
+
+/* Section */
+.section { margin-bottom: 100px; display: none; }
+.section.active { display: block; }
+
+.section-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 12px;
+}
+.section-label .num {
+  width: 22px; height: 22px; border-radius: 6px;
+  background: var(--accent); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800;
+}
+.section-title {
+  font-size: 32px; font-weight: 900; letter-spacing: -0.8px;
+  color: white; margin-bottom: 8px;
+}
+.section-desc { font-size: 14px; color: var(--muted); line-height: 1.7; max-width: 640px; margin-bottom: 48px; }
+
+/* Demo grid */
+.demo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.demo-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.demo-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+/* Demo card */
+.demo-card {
+  background: var(--panel);
+  border: 1px solid #2a2a2a;
+  border-radius: 20px;
+  padding: 32px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 20px;
+  position: relative; overflow: hidden;
+}
+.demo-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(45,106,79,0.06), transparent 70%);
+  pointer-events: none;
+}
+.demo-card-label {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  letter-spacing: 0.08em; text-transform: uppercase; text-align: center;
+}
+.demo-card-spec {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: #444;
+  text-align: center; line-height: 1.8;
+  border-top: 1px solid #2a2a2a; padding-top: 16px; width: 100%;
+}
+.demo-card-spec span { color: var(--accent); }
+
+/* Context card — shows how it looks in app */
+.context-card {
+  background: var(--panel2);
+  border: 1px solid #2a2a2a;
+  border-radius: 20px;
+  padding: 24px;
+}
+.context-label {
+  font-size: 10px; font-weight: 800; color: var(--muted);
+  letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.context-label::before {
+  content: ''; display: block;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+}
+
+/* Mini phone mockup */
+.mini-phone {
+  width: 220px;
+  background: var(--bg);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+  font-family: 'Montserrat', sans-serif;
+  color: var(--black);
+  flex-shrink: 0;
+}
+.mini-status {
+  display: flex; justify-content: space-between;
+  padding: 10px 16px 4px; font-size: 9px; font-weight: 700; color: var(--black);
+}
+.mini-header { padding: 8px 16px 12px; }
+.mini-header-sub { font-size: 9px; color: var(--muted); font-weight: 500; }
+.mini-header-title { font-size: 14px; font-weight: 900; color: var(--black); letter-spacing: -0.3px; }
+
+/* Rationale box */
+.rationale {
+  background: var(--panel);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 20px 24px;
+  margin-top: 32px;
+}
+.rationale-title { font-size: 11px; font-weight: 800; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+.rationale p { font-size: 13px; color: #aaa; line-height: 1.75; }
+.rationale strong { color: white; font-weight: 600; }
+
+/* Motion spec tag */
+.spec-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #1e1e1e; border: 1px solid #333;
+  border-radius: 6px; padding: 4px 10px;
+  font-family: 'DM Mono', monospace; font-size: 10px; color: #888;
+  margin: 2px;
+}
+.spec-tag .key { color: var(--accent); }
+
+/* ═══════════════════════════════════════
+   1. MICRO-INTERACTION — SAVE BUTTON
+═══════════════════════════════════════ */
+.save-btn {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--white); border: 2px solid var(--border);
+  border-radius: 50px; padding: 12px 22px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px; font-weight: 700; color: var(--black);
+  cursor: pointer; transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.save-btn svg { transition: transform 0.3s cubic-bezier(.34,1.56,.64,1); }
+.save-btn.saved { background: var(--green); border-color: var(--green); color: white; }
+.save-btn.saved svg { transform: scale(1.3); animation: heartPop 0.4s cubic-bezier(.34,1.56,.64,1); }
+.save-btn .ripple {
+  position: absolute; border-radius: 50%;
+  background: rgba(45,106,79,0.3);
+  transform: scale(0); animation: rippleOut 0.6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes heartPop {
+  0%   { transform: scale(0.5); }
+  50%  { transform: scale(1.5); }
+  100% { transform: scale(1.3); }
+}
+@keyframes rippleOut {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Toggle */
+.toggle-wrap { display: flex; align-items: center; gap: 14px; }
+.toggle {
+  width: 52px; height: 28px; border-radius: 14px;
+  background: var(--gray-l); cursor: pointer;
+  position: relative; transition: background 0.3s ease;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.toggle.on { background: var(--green); border-color: var(--green); }
+.toggle::after {
+  content: '';
+  position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+}
+.toggle.on::after { transform: translateX(24px); }
+.toggle-label { font-size: 13px; font-weight: 600; color: var(--black); }
+.toggle-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+/* ═══════════════════════════════════════
+   2. STATE CHANGE — PLAY/PAUSE
+═══════════════════════════════════════ */
+.play-btn {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--black); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  position: relative;
+}
+.play-btn:hover { transform: scale(1.08); box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+.play-btn:active { transform: scale(0.94); }
+.play-icon, .pause-icon {
+  position: absolute;
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(.34,1.56,.64,1);
+}
+.pause-icon { opacity: 0; transform: scale(0.6) rotate(-30deg); }
+.play-btn.playing .play-icon { opacity: 0; transform: scale(0.6) rotate(30deg); }
+.play-btn.playing .pause-icon { opacity: 1; transform: scale(1) rotate(0deg); }
+.play-btn.playing { background: var(--green); }
+
+/* Progress / lesson bar */
+.lesson-prog-wrap {
+  background: var(--gray-l); border-radius: 99px; height: 8px; overflow: hidden; width: 180px;
+}
+.lesson-prog-fill {
+  height: 100%; border-radius: 99px; background: var(--green);
+  width: 0%; transition: width 0.6s cubic-bezier(.4,0,.2,1);
+}
+
+/* ═══════════════════════════════════════
+   3. MORPHING ANIMATION
+═══════════════════════════════════════ */
+.morph-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 20px; border-radius: 50px;
+  border: 2px solid var(--border); background: white;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px; font-weight: 700; color: var(--black);
+  cursor: pointer; transition: all 0.4s cubic-bezier(.4,0,.2,1);
+  min-width: 160px; justify-content: center;
+  overflow: hidden; position: relative;
+}
+.morph-btn.loading {
+  border-color: var(--amber); color: var(--amber);
+  padding-left: 38px;
+}
+.morph-btn.success {
+  background: var(--green); border-color: var(--green); color: white;
+  border-radius: 16px;
+}
+.morph-btn.error {
+  background: var(--red-l); border-color: var(--red); color: var(--red);
+  border-radius: 16px; animation: shakeX 0.4s ease;
+}
+@keyframes shakeX {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+.morph-spinner {
+  position: absolute; left: 14px;
+  width: 14px; height: 14px;
+  border: 2px solid rgba(183,121,31,0.3);
+  border-top-color: var(--amber);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  opacity: 0; transition: opacity 0.2s;
+}
+.morph-btn.loading .morph-spinner { opacity: 1; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Number morph */
+.number-morph {
+  font-size: 36px; font-weight: 900; color: var(--black);
+  letter-spacing: -1px;
+  display: flex; align-items: baseline; gap: 2px;
+}
+.number-morph .currency { font-size: 20px; }
+.digit-slot {
+  display: inline-block; overflow: hidden;
+  height: 44px; position: relative;
+}
+.digit-inner {
+  display: flex; flex-direction: column;
+  transition: transform 0.5s cubic-bezier(.4,0,.2,1);
+}
+.digit-inner span { height: 44px; display: flex; align-items: center; line-height: 1; }
+
+/* ═══════════════════════════════════════
+   4. HOVER INTERACTION
+═══════════════════════════════════════ */
+.tx-card-hover {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(.4,0,.2,1),
+              box-shadow 0.25s ease,
+              border-color 0.25s ease;
+  position: relative; overflow: hidden;
+  color: var(--black);
+  text-decoration: none;
+}
+.tx-card-hover::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--green-l);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+  z-index: 0;
+}
+.tx-card-hover:hover { transform: translateY(-3px) scale(1.01); box-shadow: 0 12px 32px rgba(0,0,0,0.12); border-color: var(--green); }
+.tx-card-hover:hover::before { transform: scaleX(1); }
+.tx-card-hover > * { position: relative; z-index: 1; }
+.tx-card-hover .tx-ico-h {
+  width: 42px; height: 42px; border-radius: 14px;
+  background: #FFF0EB;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+  flex-shrink: 0;
+}
+.tx-card-hover:hover .tx-ico-h { transform: rotate(-12deg) scale(1.1); }
+.tx-card-hover .arrow-icon {
+  margin-left: auto; color: var(--muted);
+  transform: translateX(-8px); opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.tx-card-hover:hover .arrow-icon { transform: translateX(0); opacity: 1; }
+
+/* Tilt card */
+.tilt-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 20px; padding: 22px;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+  color: var(--black);
+}
+.tilt-card:hover { box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+
+/* ═══════════════════════════════════════
+   5. LOADING / PROGRESS
+═══════════════════════════════════════ */
+/* Skeleton shimmer */
+.skeleton {
+  background: linear-gradient(90deg, #eee 25%, #f5f5f3 50%, #eee 75%);
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.skeleton-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 20px; padding: 20px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+/* Circular progress */
+.circle-prog { position: relative; width: 100px; height: 100px; }
+.circle-prog svg { transform: rotate(-90deg); }
+.circle-bg { fill: none; stroke: var(--gray-l); stroke-width: 8; }
+.circle-fill {
+  fill: none; stroke: var(--green); stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 251.2;
+  stroke-dashoffset: 251.2;
+  transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);
+}
+.circle-fill.animated { stroke-dashoffset: 75.36; } /* 70% */
+.circle-label {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 900; color: var(--black);
+}
+
+/* Step loader */
+.step-loader { display: flex; gap: 8px; align-items: center; }
+.step-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--gray-l);
+  animation: stepPulse 1.4s ease-in-out infinite;
+}
+.step-dot:nth-child(2) { animation-delay: 0.2s; }
+.step-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes stepPulse {
+  0%,80%,100% { transform: scale(1); background: var(--gray-l); }
+  40%          { transform: scale(1.4); background: var(--green); }
+}
+
+/* Progress bar animated */
+.prog-anim {
+  height: 6px; background: var(--gray-l); border-radius: 99px; overflow: hidden;
+}
+.prog-anim-fill {
+  height: 100%; border-radius: 99px; background: var(--green);
+  width: 0; transition: width 1.4s cubic-bezier(.4,0,.2,1);
+}
+.prog-anim-fill.go { width: 74%; }
+.prog-anim-fill.stripes {
+  background: repeating-linear-gradient(
+    90deg, var(--green) 0px, var(--green) 8px,
+    rgba(45,106,79,0.5) 8px, rgba(45,106,79,0.5) 16px
+  );
+  background-size: 32px 100%;
+  animation: stripesMove 0.8s linear infinite;
+  width: 74%;
+}
+@keyframes stripesMove { to { background-position: 32px 0; } }
+
+/* ═══════════════════════════════════════
+   6. DECORATIVE / AMBIENT
+═══════════════════════════════════════ */
+.ambient-card {
+  background: var(--black);
+  border-radius: 24px; padding: 28px;
+  position: relative; overflow: hidden; min-height: 160px;
+  display: flex; align-items: center;
+}
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(40px); pointer-events: none;
+}
+.orb1 { width: 180px; height: 180px; background: rgba(45,106,79,0.3); top: -60px; right: -40px; animation: driftOrb 8s ease-in-out infinite; }
+.orb2 { width: 120px; height: 120px; background: rgba(183,121,31,0.15); bottom: -40px; left: 30px; animation: driftOrb 10s ease-in-out infinite reverse; }
+.orb3 { width: 80px; height: 80px; background: rgba(192,57,43,0.1); top: 20px; left: 40%; animation: driftOrb 6s ease-in-out infinite 2s; }
+@keyframes driftOrb {
+  0%,100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(10px, -12px) scale(1.05); }
+  66%      { transform: translate(-8px, 8px) scale(0.95); }
+}
+.ambient-balance { position: relative; z-index: 1; }
+.ambient-lbl { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.ambient-amount { font-size: 38px; font-weight: 900; color: white; letter-spacing: -1.5px; line-height: 1; }
+
+/* Particle burst on milestone */
+.particle-wrap { position: relative; display: flex; align-items: center; justify-content: center; height: 100px; }
+.particle {
+  position: absolute; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green); opacity: 0;
+}
+.particle-wrap.burst .particle { animation: particleFly 0.8s ease-out forwards; }
+.particle:nth-child(1)  { animation-delay: 0.00s; --angle: 0deg;   --dist: 50px; }
+.particle:nth-child(2)  { animation-delay: 0.05s; --angle: 45deg;  --dist: 55px; background: var(--amber); }
+.particle:nth-child(3)  { animation-delay: 0.03s; --angle: 90deg;  --dist: 48px; }
+.particle:nth-child(4)  { animation-delay: 0.07s; --angle: 135deg; --dist: 58px; background: var(--amber); }
+.particle:nth-child(5)  { animation-delay: 0.02s; --angle: 180deg; --dist: 52px; }
+.particle:nth-child(6)  { animation-delay: 0.06s; --angle: 225deg; --dist: 54px; background: var(--amber); }
+.particle:nth-child(7)  { animation-delay: 0.04s; --angle: 270deg; --dist: 50px; }
+.particle:nth-child(8)  { animation-delay: 0.08s; --angle: 315deg; --dist: 56px; background: var(--amber); }
+@keyframes particleFly {
+  0%   { opacity: 1; transform: translate(0,0) scale(1); }
+  100% { opacity: 0;
+         transform: translate(
+           calc(cos(var(--angle)) * var(--dist)),
+           calc(sin(var(--angle)) * var(--dist))
+         ) scale(0); }
+}
+.milestone-icon {
+  width: 56px; height: 56px; border-radius: 18px;
+  background: var(--green); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  animation: milestoneEnter 0.5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes milestoneEnter {
+  from { transform: scale(0) rotate(-30deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* Floating tick animation */
+.float-tick {
+  animation: floatUp 2.5s ease-in-out infinite;
+}
+@keyframes floatUp {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* ═══════════════════════════════════════
+   7. GESTURE-BASED
+═══════════════════════════════════════ */
+/* Swipe to dismiss tx */
+.swipe-wrap { position: relative; overflow: hidden; border-radius: 16px; touch-action: pan-y; }
+.swipe-bg {
+  position: absolute; inset: 0; border-radius: 16px;
+  display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 24px;
+  font-size: 12px; font-weight: 700; color: white;
+  gap: 8px;
+}
+.swipe-bg.delete-bg { background: var(--red); }
+.swipe-bg.save-bg   { background: var(--green); left: auto; right: 0; justify-content: flex-start; padding-left: 24px; }
+.swipe-item {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 16px; padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+  position: relative; z-index: 1;
+  transform: translateX(0);
+  transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+  cursor: grab; user-select: none;
+  color: var(--black);
+}
+.swipe-item:active { cursor: grabbing; }
+
+/* Pull to refresh */
+.pull-indicator {
+  text-align: center; padding: 20px;
+  font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.pull-arrow {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--gray-l);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.3s ease;
+}
+.pull-arrow.refreshing { animation: pullSpin 0.8s linear infinite; }
+@keyframes pullSpin { to { transform: rotate(360deg); } }
+
+/* Pinch animation */
+.pinch-demo {
+  display: flex; align-items: center; justify-content: center;
+  height: 100px; position: relative;
+}
+.pinch-finger {
+  width: 24px; height: 36px; border-radius: 12px;
+  background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3);
+  position: absolute;
+  animation: pinchIn 1.6s ease-in-out infinite;
+}
+.pinch-finger:first-child { left: 20%; animation: pinchLeft 1.6s ease-in-out infinite; }
+.pinch-finger:last-child  { right: 20%; animation: pinchRight 1.6s ease-in-out infinite; }
+@keyframes pinchLeft {
+  0%,100% { transform: rotate(-20deg) translateX(0); }
+  50%      { transform: rotate(-20deg) translateX(20px); }
+}
+@keyframes pinchRight {
+  0%,100% { transform: rotate(20deg) translateX(0); }
+  50%      { transform: rotate(20deg) translateX(-20px); }
+}
+
+/* ═══════════════════════════════════════
+   APP CONTEXT SCREENS (mini mockups)
+═══════════════════════════════════════ */
+.mockup-row {
+  display: flex; gap: 24px; align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.app-screen {
+  width: 200px; flex-shrink: 0;
+  background: var(--bg); border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+  font-family: 'Montserrat', sans-serif;
+  color: var(--black);
+}
+.app-status {
+  display: flex; justify-content: space-between;
+  padding: 10px 14px 4px; font-size: 9px; font-weight: 700;
+}
+.app-hero {
+  background: var(--black); margin: 0 12px 12px;
+  border-radius: 16px; padding: 16px; color: white;
+  position: relative; overflow: hidden;
+}
+.app-hero::before {
+  content: ''; position: absolute;
+  width: 100px; height: 100px; border-radius: 50%;
+  background: rgba(255,255,255,0.04); top: -30px; right: -20px;
+  animation: driftOrb 8s ease-in-out infinite;
+}
+.app-hero-lbl { font-size: 8px; font-weight: 700; color: rgba(255,255,255,0.45); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.app-hero-amt { font-size: 22px; font-weight: 900; color: white; letter-spacing: -0.8px; }
+.app-hero-row { display: flex; gap: 12px; margin-top: 10px; }
+.app-hero-item-lbl { font-size: 7px; color: rgba(255,255,255,0.4); font-weight: 700; text-transform: uppercase; }
+.app-hero-item-val { font-size: 10px; font-weight: 700; }
+.app-hero-item-val.up { color: #5EE89A; }
+.app-hero-item-val.dn { color: #FF7B7B; }
+
+.app-body { padding: 0 12px 12px; }
+.app-sec { font-size: 8px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+.app-tx { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.app-tx:last-child { border-bottom: none; }
+.app-tx-ico { width: 28px; height: 28px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+.app-tx-name { font-size: 10px; font-weight: 600; }
+.app-tx-cat  { font-size: 8px; color: var(--muted); font-weight: 500; }
+.app-tx-amt  { font-size: 11px; font-weight: 700; margin-left: auto; }
+.app-tx-amt.out { color: var(--black); }
+.app-tx-amt.in  { color: var(--green); }
+
+.app-prog-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 8px; }
+.app-prog-label { display: flex; justify-content: space-between; font-size: 9px; font-weight: 600; margin-bottom: 5px; }
+.app-prog-bar { height: 4px; background: var(--gray-l); border-radius: 99px; overflow: hidden; }
+.app-prog-fill { height: 100%; border-radius: 99px; }
+
+/* Badge pill for "shown on screen" */
+.screen-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #1a2a1e; border: 1px solid var(--accent);
+  border-radius: 99px; padding: 5px 12px;
+  font-size: 10px; font-weight: 700; color: var(--accent);
+  letter-spacing: 0.05em; margin-bottom: 16px;
+}
+.screen-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: stepPulse 1.4s ease-in-out infinite; }
+
+/* All overview grid */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px; margin-bottom: 60px;
+}
+.overview-tile {
+  background: var(--panel); border: 1px solid #2a2a2a; border-radius: 16px;
+  padding: 20px 16px; text-align: center; cursor: pointer;
+  transition: all 0.2s; position: relative; overflow: hidden;
+}
+.overview-tile:hover { border-color: var(--accent); transform: translateY(-4px); }
+.overview-tile.active-tile { border-color: var(--accent); background: #1a2a1e; }
+.ov-num {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: #2a2a2a; color: var(--accent);
+  font-size: 12px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 10px;
+}
+.overview-tile.active-tile .ov-num { background: var(--accent); color: white; }
+.ov-label { font-size: 10px; font-weight: 700; color: var(--muted); line-height: 1.4; }
+.overview-tile:hover .ov-label { color: white; }
+
+/* Divider */
+.section-divider { height: 1px; background: #222; margin: 60px 0; }
+
+/* Motion chip */
+.motion-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.mchip {
+  padding: 4px 12px; border-radius: 6px;
+  background: #1e1e1e; border: 1px solid #333;
+  font-family: 'DM Mono', monospace; font-size: 10px; color: #888;
+}
+.mchip .v { color: var(--accent); }
+
+/* ═══ SCROLL REVEAL ═══ */
+[data-reveal] {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+[data-reveal].revealed {
+  opacity: 1; transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ PAGE HEADER ═══ -->
+<div class="page-header">
+  <div class="header-top">
+    <div>
+      <div class="brand">FinLit App</div>
+      <div class="page-title">Micro & Macro Animations</div>
+      <div class="page-sub">All 7 animation types from the brief — designed for the FinLit Youth financial app.<br>Each animation is interactive. Click, hover, or trigger to see it live.</div>
+
+      <!-- Team Members -->
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 24px;">
+        <div style="font-size:14px;font-weight:700;color:var(--accent);letter-spacing:0.08em;text-transform:uppercase;width:100%;margin-bottom:2px;">FinLit Team</div>
+        <div style="font-size:14px;color:#ccc;font-weight:500;">Rohan Pawar <span style="color:var(--muted);font-family:'Montserrat',sans-serif;font-weight:700;">20230401009</span></div>
+        <div style="font-size:14px;color:#ccc;font-weight:500;">Nirbhava Sawant <span style="color:var(--muted);font-family:'Montserrat',sans-serif;font-weight:700;">20230401020</span></div>
+        <div style="font-size:14px;color:#ccc;font-weight:500;">Vivek Raut <span style="color:var(--muted);font-family:'Montserrat',sans-serif;font-weight:700;">20230401035</span></div>
+        <div style="font-size:14px;color:#ccc;font-weight:500;">Aditya Patil <span style="color:var(--muted);font-family:'Montserrat',sans-serif;font-weight:700;">20230401038</span></div>
+      </div>
+
+      <!-- CTAs -->
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="https://www.figma.com/design/cffnnWXBKYN52gLTNTKLtl/FinLit-Motion-design-and-Advanced-UI?node-id=0-1&t=LtBAuKDMw6yaqcNI-1" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:var(--accent);color:white;font-size:12px;font-weight:700;letter-spacing:0.04em;border-radius:8px;text-decoration:none;transition:opacity 0.2s,transform 0.2s;" onmouseover="this.style.opacity='0.85';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='1';this.style.transform='translateY(0)'">
+          <svg width="14" height="14" viewBox="0 0 38 57" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19 28.5C19 25.9804 20.0009 23.5641 21.7825 21.7825C23.5641 20.0009 25.9804 19 28.5 19C31.0196 19 33.4359 20.0009 35.2175 21.7825C36.9991 23.5641 38 25.9804 38 28.5C38 31.0196 36.9991 33.4359 35.2175 35.2175C33.4359 36.9991 31.0196 38 28.5 38C25.9804 38 23.5641 36.9991 21.7825 35.2175C20.0009 33.4359 19 31.0196 19 28.5Z" fill="white"/><path d="M0 47.5C0 44.9804 1.00089 42.5641 2.78249 40.7825C4.56408 39.0009 6.98044 38 9.5 38H19V47.5C19 50.0196 17.9991 52.4359 16.2175 54.2175C14.4359 55.9991 12.0196 57 9.5 57C6.98044 57 4.56408 55.9991 2.78249 54.2175C1.00089 52.4359 0 50.0196 0 47.5Z" fill="white"/><path d="M19 0V19H28.5C31.0196 19 33.4359 17.9991 35.2175 16.2175C36.9991 14.4359 38 12.0196 38 9.5C38 6.98044 36.9991 4.56408 35.2175 2.78249C33.4359 1.00089 31.0196 0 28.5 0H19Z" fill="white"/><path d="M0 9.5C0 12.0196 1.00089 14.4359 2.78249 16.2175C4.56408 17.9991 6.98044 19 9.5 19H19V0H9.5C6.98044 0 4.56408 1.00089 2.78249 2.78249C1.00089 4.56408 0 6.98044 0 9.5Z" fill="white"/><path d="M0 28.5C0 31.0196 1.00089 33.4359 2.78249 35.2175C4.56408 36.9991 6.98044 38 9.5 38H19V19H9.5C6.98044 19 4.56408 20.0009 2.78249 21.7825C1.00089 23.5641 0 25.9804 0 28.5Z" fill="white"/></svg>
+          View Figma File
+        </a>
+        <a href="file:///C:/Users/Rohan/AppData/Local/Packages/5319275A.WhatsAppDesktop_cv1g1gvanyjgm/LocalState/sessions/F12F79D6822442886E0DF0678B7AEBB01B0BDB22/transfers/2026-17/finlit-mobile.html" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:transparent;color:white;font-size:12px;font-weight:700;letter-spacing:0.04em;border-radius:8px;text-decoration:none;border:1px solid #444;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)';this.style.transform='translateY(-1px)'" onmouseout="this.style.borderColor='#444';this.style.color='white';this.style.transform='translateY(0)'">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          View App Prototype
+        </a>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div class="marks-badge">Part A — 40 Marks</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px;font-weight:500;">7 Animation Types Covered</div>
+    </div>
+  </div>
+  <div class="nav-tabs" id="nav-tabs">
+    <div class="nav-tab active" onclick="switchSection(0)">Overview</div>
+    <div class="nav-tab" onclick="switchSection(1)">1 · Micro-interaction</div>
+    <div class="nav-tab" onclick="switchSection(2)">2 · State Change</div>
+    <div class="nav-tab" onclick="switchSection(3)">3 · Morphing</div>
+    <div class="nav-tab" onclick="switchSection(4)">4 · Hover</div>
+    <div class="nav-tab" onclick="switchSection(5)">5 · Loading</div>
+    <div class="nav-tab" onclick="switchSection(6)">6 · Decorative</div>
+    <div class="nav-tab" onclick="switchSection(7)">7 · Gesture</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════════════
+     SECTION 0 — OVERVIEW
+═══════════════════════════════════════ -->
+<div class="section active" id="sec-0">
+  <div class="section-label"><div class="num">✦</div> All Animation Types</div>
+  <div class="section-title">Animation System Overview</div>
+  <div class="section-desc">Click any tile to jump to that animation type. All animations are implemented live in HTML/CSS/JS — no GIFs, no libraries. Pure web-native motion.</div>
+
+  <div class="overview-grid">
+    <div class="overview-tile active-tile" onclick="switchSection(1)">
+      <div class="ov-num">1</div>
+      <div class="ov-label">Micro-interaction</div>
+    </div>
+    <div class="overview-tile" onclick="switchSection(2)">
+      <div class="ov-num">2</div>
+      <div class="ov-label">State Change</div>
+    </div>
+    <div class="overview-tile" onclick="switchSection(3)">
+      <div class="ov-num">3</div>
+      <div class="ov-label">Morphing</div>
+    </div>
+    <div class="overview-tile" onclick="switchSection(4)">
+      <div class="ov-num">4</div>
+      <div class="ov-label">Hover</div>
+    </div>
+    <div class="overview-tile" onclick="switchSection(5)">
+      <div class="ov-num">5</div>
+      <div class="ov-label">Loading & Progress</div>
+    </div>
+    <div class="overview-tile" onclick="switchSection(6)">
+      <div class="ov-num">6</div>
+      <div class="ov-label">Decorative / Ambient</div>
+    </div>
+    <div class="overview-tile" onclick="switchSection(7)">
+      <div class="ov-num">7</div>
+      <div class="ov-label">Gesture-based</div>
+    </div>
+  </div>
+
+  <!-- Mini app showcase -->
+  <div class="section-label" style="margin-top:0;"><div class="num">◎</div> App Context Preview</div>
+  <div class="section-title" style="font-size:24px;">How animations appear in the FinLit app</div>
+  <div style="height:32px;"></div>
+
+  <div class="mockup-row">
+    <!-- Home screen -->
+    <div>
+      <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">Home — Balance & Progress</div>
+      <div class="app-screen">
+        <div class="app-status"><span>9:41</span><span>●●●</span></div>
+        <div class="mini-header"><div class="mini-header-sub">Good morning 👋</div><div class="mini-header-title">Rahul Kumar</div></div>
+        <div class="app-hero">
+          <div class="app-hero-lbl">Total Balance</div>
+          <div class="app-hero-amt">₹18,450</div>
+          <div class="app-hero-row">
+            <div><div class="app-hero-item-lbl">Income</div><div class="app-hero-item-val up">₹15,000</div></div>
+            <div><div class="app-hero-item-lbl">Spent</div><div class="app-hero-item-val dn">₹11,230</div></div>
+            <div><div class="app-hero-item-lbl">Saved</div><div class="app-hero-item-val">₹3,770</div></div>
+          </div>
+        </div>
+        <div class="app-body">
+          <div class="app-prog-card">
+            <div class="app-prog-label"><span>Health Score</span><span style="font-weight:800;">70</span></div>
+            <div class="app-prog-bar"><div class="app-prog-fill" style="width:70%;background:var(--green);"></div></div>
+          </div>
+          <div class="app-prog-card">
+            <div class="app-prog-label"><span>FinLit XP</span><span style="font-weight:800;">68%</span></div>
+            <div class="app-prog-bar"><div class="app-prog-fill" style="width:68%;background:var(--black);"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transactions screen -->
+    <div>
+      <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">Tracker — Swipe & Hover</div>
+      <div class="app-screen">
+        <div class="app-status"><span>9:41</span><span>●●●</span></div>
+        <div class="mini-header"><div class="mini-header-sub">February 2025</div><div class="mini-header-title">Expenses</div></div>
+        <div class="app-body">
+          <div class="app-sec">Recent</div>
+          <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:4px 10px;">
+            <div class="app-tx"><div class="app-tx-ico" style="background:#FFF0EB;">🍕</div><div><div class="app-tx-name">Zomato</div><div class="app-tx-cat">Food · Today</div></div><div class="app-tx-amt out">−₹420</div></div>
+            <div class="app-tx"><div class="app-tx-ico" style="background:var(--green-l);">💰</div><div><div class="app-tx-name">Salary</div><div class="app-tx-cat">Income</div></div><div class="app-tx-amt in">+₹15k</div></div>
+            <div class="app-tx" style="border:none;"><div class="app-tx-ico" style="background:#F0EBFF;">🎮</div><div><div class="app-tx-name">Netflix</div><div class="app-tx-cat">Entertainment</div></div><div class="app-tx-amt out">−₹649</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Learn screen -->
+    <div>
+      <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">Learn — Streaks & Badges</div>
+      <div class="app-screen">
+        <div class="app-status"><span>9:41</span><span>●●●</span></div>
+        <div class="mini-header"><div class="mini-header-sub">Level 6 · 1,840 XP</div><div class="mini-header-title">Learn & Earn</div></div>
+        <div class="app-body">
+          <div class="app-prog-card">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+              <div style="width:28px;height:28px;border-radius:8px;background:var(--black);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:900;">6</div>
+              <div><div class="app-tx-name">Finance Explorer</div><div class="app-tx-cat">160 XP to Level 7</div></div>
+            </div>
+            <div class="app-prog-bar"><div class="app-prog-fill" style="width:68%;background:var(--black);"></div></div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <div style="width:26px;height:26px;border-radius:8px;background:var(--black);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:white;">M</div>
+            <div style="width:26px;height:26px;border-radius:8px;background:var(--black);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:white;">T</div>
+            <div style="width:26px;height:26px;border-radius:8px;background:var(--black);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:white;">W</div>
+            <div style="width:26px;height:26px;border-radius:8px;background:var(--black);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:white;">T</div>
+            <div style="width:26px;height:26px;border-radius:8px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:white;">F</div>
+            <div style="width:26px;height:26px;border-radius:8px;border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--muted);">S</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Goals screen -->
+    <div>
+      <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">Goals — Milestone Burst</div>
+      <div class="app-screen">
+        <div class="app-status"><span>9:41</span><span>●●●</span></div>
+        <div class="mini-header"><div class="mini-header-sub">3 active goals</div><div class="mini-header-title">Savings Goals</div></div>
+        <div class="app-body">
+          <div class="app-prog-card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <div style="width:28px;height:28px;border-radius:9px;background:var(--gray-l);display:flex;align-items:center;justify-content:center;font-size:14px;">💻</div>
+              <div><div class="app-tx-name">MacBook Pro</div><div class="app-tx-cat">18 months left</div></div>
+              <div style="margin-left:auto;font-size:9px;font-weight:700;background:var(--gray-l);color:var(--muted);padding:2px 7px;border-radius:99px;">35%</div>
+            </div>
+            <div class="app-prog-bar"><div class="app-prog-fill" style="width:35%;background:var(--black);"></div></div>
+          </div>
+          <div class="app-prog-card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <div style="width:28px;height:28px;border-radius:9px;background:var(--gray-l);display:flex;align-items:center;justify-content:center;font-size:14px;">✈️</div>
+              <div><div class="app-tx-name">Goa Trip</div><div class="app-tx-cat">3 months left</div></div>
+              <div style="margin-left:auto;font-size:9px;font-weight:700;background:var(--green-l);color:var(--green);padding:2px 7px;border-radius:99px;">On track</div>
+            </div>
+            <div class="app-prog-bar"><div class="app-prog-fill" style="width:57%;background:var(--green);"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SECTION 1 — MICRO-INTERACTION
+═══════════════════════════════════════ -->
+<div class="section" id="sec-1">
+  <div class="section-label"><div class="num">1</div> Micro-interaction Animation</div>
+  <div class="section-title">Save & Toggle Interactions</div>
+  <div class="section-desc">Immediate tactile feedback when users perform actions. The save button confirms a goal is bookmarked. The toggle enables budget notifications. Both use spring easing and ripple effects for a satisfying, physical feel.</div>
+
+  <div class="demo-grid">
+    <!-- Save button -->
+    <div class="demo-card">
+      <div class="demo-card-label">Save Goal Button — Click to interact</div>
+      <div style="display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;">
+        <button class="save-btn" id="save-btn" onclick="toggleSave()">
+          <svg id="save-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span id="save-txt">Save Goal</span>
+        </button>
+        <div style="font-size:11px;color:var(--muted);text-align:center;">Click to toggle saved state</div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">easing: <span class="v">cubic-bezier(.34,1.56,.64,1)</span></div>
+        <div class="mchip">duration: <span class="v">0.4s</span></div>
+        <div class="mchip">scale: <span class="v">0.5 → 1.5 → 1.3</span></div>
+        <div class="mchip">ripple: <span class="v">radial expand</span></div>
+      </div>
+    </div>
+
+    <!-- Toggle -->
+    <div class="demo-card">
+      <div class="demo-card-label">Budget Alert Toggle — Click to interact</div>
+      <div style="display:flex;flex-direction:column;gap:16px;width:100%;">
+        <div class="toggle-wrap" style="background:var(--bg);border-radius:14px;padding:14px 16px;border:1px solid var(--border);">
+          <div class="toggle" id="tog1" onclick="toggleSwitch('tog1','tog1-sub','Split & Save enabled','Turn on to auto-save split surplus')"></div>
+          <div>
+            <div class="toggle-label">Split & Save</div>
+            <div class="toggle-sub" id="tog1-sub">Turn on to auto-save split surplus</div>
+          </div>
+        </div>
+        <div class="toggle-wrap" style="background:var(--bg);border-radius:14px;padding:14px 16px;border:1px solid var(--border);">
+          <div class="toggle on" id="tog2" onclick="toggleSwitch('tog2','tog2-sub','Budget alerts on','Tap to disable')"></div>
+          <div>
+            <div class="toggle-label">Budget Alerts</div>
+            <div class="toggle-sub" id="tog2-sub">Budget alerts on</div>
+          </div>
+        </div>
+        <div class="toggle-wrap" style="background:var(--bg);border-radius:14px;padding:14px 16px;border:1px solid var(--border);">
+          <div class="toggle" id="tog3" onclick="toggleSwitch('tog3','tog3-sub','Streak reminders on','Enable daily reminders')"></div>
+          <div>
+            <div class="toggle-label">Streak Reminders</div>
+            <div class="toggle-sub" id="tog3-sub">Enable daily reminders</div>
+          </div>
+        </div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">easing: <span class="v">cubic-bezier(.34,1.56,.64,1)</span></div>
+        <div class="mchip">thumb travel: <span class="v">24px</span></div>
+        <div class="mchip">color shift: <span class="v">300ms</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App context -->
+  <div style="height:40px;"></div>
+  <div class="screen-badge">Appears on — Goals & Settings Screen</div>
+  <div class="context-card">
+    <div class="context-label">In-app context: Save Goal + Settings toggles</div>
+    <div class="mockup-row">
+      <div class="app-screen">
+        <div class="app-status"><span>9:41</span><span>●●●</span></div>
+        <div class="mini-header"><div class="mini-header-sub">3 active goals</div><div class="mini-header-title">Savings Goals</div></div>
+        <div class="app-body">
+          <div class="app-prog-card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <div style="font-size:14px;">✈️</div>
+              <div style="flex:1;"><div class="app-tx-name">Goa Trip</div><div class="app-tx-cat">₹8,500 of ₹15,000</div></div>
+              <!-- Mini save button -->
+              <div style="width:26px;height:26px;border-radius:8px;background:var(--green);display:flex;align-items:center;justify-content:center;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="white" stroke="white" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              </div>
+            </div>
+            <div class="app-prog-bar"><div class="app-prog-fill" style="width:57%;background:var(--green);"></div></div>
+          </div>
+          <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <div style="font-size:9px;font-weight:600;">Split &amp; Save</div>
+              <div style="width:30px;height:16px;border-radius:8px;background:var(--green);position:relative;"><div style="position:absolute;width:12px;height:12px;border-radius:50%;background:white;top:2px;right:2px;"></div></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="font-size:9px;font-weight:600;">Budget Alerts</div>
+              <div style="width:30px;height:16px;border-radius:8px;background:var(--gray-l);position:relative;border:1px solid var(--border);"><div style="position:absolute;width:12px;height:12px;border-radius:50%;background:white;top:1px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,.2);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="color:#aaa;font-size:13px;line-height:1.8;max-width:400px;padding-top:8px;">
+        <strong style="color:white;">UX Purpose:</strong> Toggles on the goals and settings screen give users immediate control over notifications and auto-save features. The spring animation (overshoot) makes the toggle feel physical and rewarding — inspired by iOS toggles but adapted for the minimal black+white palette.
+        <br><br>The bookmarking animation on individual goals lets users star priority goals — the heart-pop scale animation confirms the action with delight without navigating away.
+      </div>
+    </div>
+  </div>
+
+  <div class="rationale">
+    <div class="rationale-title">Rationale</div>
+    <p>Micro-interactions are the heartbeat of a trustworthy financial app. When Rahul taps <strong>Save Goal</strong>, the spring-overshoot animation (scale: 0.5 → 1.5 → 1.3) communicates <strong>confirmation without a modal</strong>. The ripple originates from the tap point — reinforcing that the app is responding to the user's exact gesture. Toggles use cubic-bezier(.34,1.56,.64,1) — a spring curve — so the thumb physically overshoots and settles, making digital controls feel tactile and satisfying.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SECTION 2 — STATE CHANGE
+═══════════════════════════════════════ -->
+<div class="section" id="sec-2">
+  <div class="section-label"><div class="num">2</div> State Change Animation</div>
+  <div class="section-title">Play → Pause · Progress States</div>
+  <div class="section-desc">Communicates system status transitions. The lesson player morphs between play and pause. Progress bars animate from 0 to value on load, giving users a live sense of how far they've come.</div>
+
+  <div class="demo-grid">
+    <div class="demo-card">
+      <div class="demo-card-label">Lesson Player — Play ↔ Pause</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:20px;">
+        <button class="play-btn" id="play-btn" onclick="togglePlay()">
+          <span class="play-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="white" stroke="white" stroke-width="0"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </span>
+          <span class="pause-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </span>
+        </button>
+        <div style="text-align:center;">
+          <div style="font-size:13px;font-weight:700;color:var(--black);margin-bottom:6px;" id="play-label">How Compound Interest Works</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:10px;" id="play-sub">Tap to start · Lesson 3 of 5</div>
+          <div class="lesson-prog-wrap"><div class="lesson-prog-fill" id="lesson-prog"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;width:180px;font-family:'DM Mono',monospace;">
+            <span id="prog-time">0:00</span><span>8:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">icon fade: <span class="v">250ms ease</span></div>
+        <div class="mchip">icon scale: <span class="v">0.6 → 1 spring</span></div>
+        <div class="mchip">icon rotate: <span class="v">±30deg</span></div>
+        <div class="mchip">color: <span class="v">black → green 300ms</span></div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-card-label">Budget Category States</div>
+      <div style="display:flex;flex-direction:column;gap:14px;width:100%;background:var(--bg);border-radius:16px;padding:16px;">
+        <!-- Safe state -->
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--black);margin-bottom:5px;">
+            <span>🛒 Shopping</span>
+            <span style="color:var(--green);">₹1,200 / ₹2,500</span>
+          </div>
+          <div class="prog-anim"><div class="prog-anim-fill green-fill go" style="background:var(--green);width:48%;"></div></div>
+          <div style="font-size:10px;color:var(--green);font-weight:600;margin-top:4px;">✓ Under budget</div>
+        </div>
+        <!-- Warning state -->
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--black);margin-bottom:5px;">
+            <span>🎮 Entertainment</span>
+            <span style="color:var(--amber);">₹2,400 / ₹2,500</span>
+          </div>
+          <div class="prog-anim"><div class="prog-anim-fill stripes" style="width:96%;"></div></div>
+          <div style="font-size:10px;color:var(--amber);font-weight:600;margin-top:4px;">⚡ Near limit</div>
+        </div>
+        <!-- Over budget -->
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--black);margin-bottom:5px;">
+            <span>🍔 Food & Dining</span>
+            <span style="color:var(--red);">₹3,200 / ₹3,000</span>
+          </div>
+          <div class="prog-anim" style="background:#fdecea;"><div style="width:100%;height:100%;background:var(--red);border-radius:99px;animation:shakeX 0.4s ease 0.5s both;"></div></div>
+          <div style="font-size:10px;color:var(--red);font-weight:600;margin-top:4px;">⚠ Over by ₹200!</div>
+        </div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">grow: <span class="v">0 → target 900ms cubic</span></div>
+        <div class="mchip">stripes: <span class="v">32px/0.8s loop</span></div>
+        <div class="mchip">shake: <span class="v">translateX ±6px</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:40px;"></div>
+  <div class="screen-badge">Appears on — Learn & Budget Screens</div>
+  <div class="context-card">
+    <div class="context-label">In-app: Learn screen lesson player + Budget bars</div>
+    <div style="font-size:13px;color:#aaa;line-height:1.8;max-width:600px;">
+      The play/pause state change appears on the <strong style="color:white;">Learn screen</strong> when users watch financial literacy micro-lessons. The progress bar states (safe green → warning stripes → error shake) appear on the <strong style="color:white;">Budget Planner screen</strong> to communicate overspending without needing modals.
+    </div>
+  </div>
+
+  <div class="rationale">
+    <div class="rationale-title">Rationale</div>
+    <p>State changes must be <strong>impossible to miss but never jarring</strong>. The play→pause icon rotates and scales as it fades — giving the eye a smooth trajectory to follow. The three budget bar states use colour + motion together: green is calm, amber stripes pulse with energy (urgency without alarm), and red shakes — a physical error metaphor. Each state is instantly readable without reading any text, which is key for financial apps where cognitive load is already high.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SECTION 3 — MORPHING
+═══════════════════════════════════════ -->
+<div class="section" id="sec-3">
+  <div class="section-label"><div class="num">3</div> Morphing Animation</div>
+  <div class="section-title">Button Morphs · Number Morphs</div>
+  <div class="section-desc">Shapes and numbers transform fluidly to communicate process. A CTA button morphs through loading → success → idle states. The balance counter counts up on page load.</div>
+
+  <div class="demo-grid">
+    <div class="demo-card">
+      <div class="demo-card-label">CTA Button Morph — Click to trigger</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+        <div style="position:relative;display:inline-flex;align-items:center;">
+          <div class="morph-spinner" id="morph-spinner"></div>
+          <button class="morph-btn" id="morph-btn" onclick="triggerMorph()">
+            <svg id="morph-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span id="morph-text">Add to Budget</span>
+          </button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);text-align:center;">Click → loading → success → reset</div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">border-radius: <span class="v">50px → 16px morph</span></div>
+        <div class="mchip">spinner: <span class="v">rotate 0.7s linear ∞</span></div>
+        <div class="mchip">shake on error: <span class="v">±6px 0.4s</span></div>
+        <div class="mchip">all: <span class="v">0.4s cubic-bezier</span></div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-card-label">Balance Counter — Click to re-animate</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:14px;cursor:pointer;" onclick="animateCounter()">
+        <div style="text-align:center;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Total Balance</div>
+          <div class="number-morph" id="counter-display">
+            <span class="currency" style="color:var(--muted);">₹</span>
+            <span id="counter-val" style="transition:all 0.5s ease;">18,450</span>
+          </div>
+          <div style="font-size:11px;color:var(--green);font-weight:600;margin-top:8px;">↑ 12% vs last month</div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Click to replay count-up</div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">count-up: <span class="v">0 → 18450 over 1.2s</span></div>
+        <div class="mchip">easing: <span class="v">ease-out (decelerates)</span></div>
+        <div class="mchip">frame-by-frame: <span class="v">requestAnimationFrame</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:40px;"></div>
+  <div class="screen-badge">Appears on — Home & Budget Screens</div>
+  <div class="rationale">
+    <div class="rationale-title">Rationale</div>
+    <p>Morphing removes hard cuts between UI states. The button morph (pill → rounded square) signals that the action is <strong>in a different mode</strong> — not just a colour change. The number count-up on the home screen's balance card uses requestAnimationFrame for smooth 60fps animation — this is critically important in a finance app where <strong>numbers are the primary content</strong>. Watching the balance count up creates a sense of satisfaction and makes users feel their money is real and tracked.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SECTION 4 — HOVER
+═══════════════════════════════════════ -->
+<div class="section" id="sec-4">
+  <div class="section-label"><div class="num">4</div> Hover Interaction</div>
+  <div class="section-title">Transaction Cards · Tilt Effect</div>
+  <div class="section-desc">Hover states reveal affordances and guide users to interactive elements. The transaction row reveals a green background wash + arrow. The goal card uses 3D tilt responding to cursor position.</div>
+
+  <div class="demo-grid">
+    <div class="demo-card">
+      <div class="demo-card-label">Transaction Row Hover — Hover each row</div>
+      <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+        <div class="tx-card-hover">
+          <div class="tx-ico-h">🍕</div>
+          <div>
+            <div style="font-size:14px;font-weight:600;">Zomato — Biryani</div>
+            <div style="font-size:11px;color:var(--muted);font-weight:500;">Food · Today</div>
+            <div style="font-size:10px;color:var(--green);font-weight:600;margin-top:3px;">💡 3 orders = ₹1,200 this week</div>
+          </div>
+          <div style="margin-left:auto;font-size:15px;font-weight:700;">−₹420</div>
+          <div class="arrow-icon">→</div>
+        </div>
+        <div class="tx-card-hover">
+          <div class="tx-ico-h" style="background:#EBF5FF;">🚌</div>
+          <div>
+            <div style="font-size:14px;font-weight:600;">Metro Pass</div>
+            <div style="font-size:11px;color:var(--muted);font-weight:500;">Transport · Feb 23</div>
+          </div>
+          <div style="margin-left:auto;font-size:15px;font-weight:700;">−₹700</div>
+          <div class="arrow-icon">→</div>
+        </div>
+        <div class="tx-card-hover">
+          <div class="tx-ico-h" style="background:var(--green-l);">💰</div>
+          <div>
+            <div style="font-size:14px;font-weight:600;">Salary</div>
+            <div style="font-size:11px;color:var(--muted);font-weight:500;">Income · Feb 24</div>
+          </div>
+          <div style="margin-left:auto;font-size:15px;font-weight:700;color:var(--green);">+₹15,000</div>
+          <div class="arrow-icon">→</div>
+        </div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">lift: <span class="v">translateY(-3px) scale(1.01)</span></div>
+        <div class="mchip">bg wash: <span class="v">scaleX 0→1 300ms</span></div>
+        <div class="mchip">icon tilt: <span class="v">rotate(-12deg)</span></div>
+        <div class="mchip">arrow: <span class="v">translateX -8→0px fade</span></div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-card-label">Goal Card 3D Tilt — Hover to interact</div>
+      <div class="tilt-card" id="tilt-card" onmousemove="tiltCard(event)" onmouseleave="resetTilt()">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <div style="width:42px;height:42px;border-radius:14px;background:var(--gray-l);display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform 0.3s ease;" id="tilt-icon">✈️</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--black);">Goa Trip</div>
+            <div style="font-size:11px;color:var(--muted);font-weight:500;">3 months left</div>
+          </div>
+          <div style="margin-left:auto;font-size:11px;font-weight:700;background:var(--green-l);color:var(--green);padding:4px 10px;border-radius:99px;">On track</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+          <div style="font-size:20px;font-weight:800;color:var(--black);">₹8,500</div>
+          <div style="font-size:12px;color:var(--muted);">of ₹15,000</div>
+        </div>
+        <div style="height:6px;background:var(--gray-l);border-radius:99px;overflow:hidden;"><div style="width:57%;height:100%;background:var(--green);border-radius:99px;"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;font-weight:500;">Save ₹2,167/month — on track!</div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">perspective: <span class="v">600px</span></div>
+        <div class="mchip">rotateX/Y: <span class="v">max ±12deg</span></div>
+        <div class="mchip">reset: <span class="v">spring 0.3s</span></div>
+        <div class="mchip">icon parallax: <span class="v">2× amplified</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:40px;"></div>
+  <div class="screen-badge">Appears on — Tracker & Goals Screens</div>
+  <div class="rationale">
+    <div class="rationale-title">Rationale</div>
+    <p>Hover states serve as <strong>affordance signals</strong> — they tell users "this is clickable and interesting." The green wash emerging from the left (transform-origin: left) mirrors the natural left-to-right reading direction. The arrow that slides into view on hover makes the detail navigation obvious without permanently cluttering the UI. The 3D tilt on goal cards adds depth and personality — making financial goals feel real and three-dimensional, encouraging emotional investment in hitting them.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SECTION 5 — LOADING / PROGRESS
+═══════════════════════════════════════ -->
+<div class="section" id="sec-5">
+  <div class="section-label"><div class="num">5</div> Loading / Progress Animation</div>
+  <div class="section-title">Skeleton · Circular · Step Loader</div>
+  <div class="section-desc">Loading states prevent user frustration by making waiting feel productive. Skeleton screens show the shape of content before it arrives. Circular progress shows lesson completion. Step dots animate during syncing.</div>
+
+  <div class="demo-grid demo-grid-3">
+    <div class="demo-card">
+      <div class="demo-card-label">Skeleton Screen</div>
+      <div class="skeleton-card" style="width:100%;">
+        <div class="skeleton skeleton-title"></div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="skeleton" style="width:42px;height:42px;border-radius:14px;flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div class="skeleton skeleton-text" style="width:70%;"></div>
+            <div class="skeleton skeleton-text" style="width:50%;"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="skeleton" style="width:42px;height:42px;border-radius:14px;flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div class="skeleton skeleton-text" style="width:80%;"></div>
+            <div class="skeleton skeleton-text" style="width:40%;"></div>
+          </div>
+        </div>
+        <div class="skeleton" style="height:6px;border-radius:99px;"></div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">shimmer: <span class="v">200% → -200% 1.4s ∞</span></div>
+        <div class="mchip">opacity: <span class="v">eee → f5f5f3 → eee</span></div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-card-label">Circular Progress — Click to animate</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:14px;cursor:pointer;" onclick="animateCircle()">
+        <div class="circle-prog" id="circle-prog">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle class="circle-bg" cx="50" cy="50" r="40"/>
+            <circle class="circle-fill" id="circle-fill" cx="50" cy="50" r="40"/>
+          </svg>
+          <div class="circle-label" id="circle-label">70%</div>
+        </div>
+        <div style="font-size:12px;font-weight:600;color:var(--black);">Financial Health Score</div>
+        <div style="font-size:11px;color:var(--muted);">Click to replay</div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">stroke-dashoffset: <span class="v">251 → 75</span></div>
+        <div class="mchip">duration: <span class="v">1.2s cubic</span></div>
+        <div class="mchip">rotate: <span class="v">−90deg (start top)</span></div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-card-label">Step / Sync Loader</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:20px;">
+        <div class="step-loader">
+          <div class="step-dot"></div>
+          <div class="step-dot"></div>
+          <div class="step-dot"></div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);font-weight:500;">Syncing transactions...</div>
+        <div style="width:100%;"><div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:500;">XP Bar Load-in</div><div class="prog-anim"><div class="prog-anim-fill go" style="transition-delay:0.5s;"></div></div></div>
+        <div style="width:100%;"><div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:500;">Budget Fill (striped warning)</div><div class="prog-anim"><div class="prog-anim-fill stripes"></div></div></div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">dots: <span class="v">scale 1→1.4, delay 0.2s</span></div>
+        <div class="mchip">bar grow: <span class="v">0 → 74% over 1.4s</span></div>
+        <div class="mchip">stripes: <span class="v">32px loop 0.8s</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:40px;"></div>
+  <div class="screen-badge">Appears on — All screens during load · Budget · Learn</div>
+  <div class="rationale">
+    <div class="rationale-title">Rationale</div>
+    <p>Skeleton screens reduce perceived load time by <strong>up to 40% according to UX research</strong>. For a financial app fetching transaction data, this is critical — users can orient to the layout before data arrives. The circular progress is used for the Financial Health Score (a core FinLit metric) — the animated ring draw makes the number feel earned rather than arbitrary. The three-dot sync loader appears when UPI/bank data syncs, reassuring users the app is actively working.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SECTION 6 — DECORATIVE / AMBIENT
+═══════════════════════════════════════ -->
+<div class="section" id="sec-6">
+  <div class="section-label"><div class="num">6</div> Decorative / Ambient Animation</div>
+  <div class="section-title">Orb Background · Particle Milestone · Float</div>
+  <div class="section-desc">Ambient animations create atmosphere and emotional tone without demanding attention. They run continuously in the background — the floating orbs on the balance card, the particle burst on goal completion, the gentle float on badges.</div>
+
+  <div class="demo-grid">
+    <div class="demo-card">
+      <div class="demo-card-label">Ambient Orbs — Balance Card Background</div>
+      <div class="ambient-card" style="width:100%;">
+        <div class="orb orb1"></div>
+        <div class="orb orb2"></div>
+        <div class="orb orb3"></div>
+        <div class="ambient-balance">
+          <div class="ambient-lbl">Total Balance</div>
+          <div class="ambient-amount">₹18,450</div>
+          <div style="display:flex;gap:20px;margin-top:12px;">
+            <div><div style="font-size:9px;color:rgba(255,255,255,0.4);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:2px;">Income</div><div style="font-size:13px;font-weight:700;color:#5EE89A;">₹15,000</div></div>
+            <div><div style="font-size:9px;color:rgba(255,255,255,0.4);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:2px;">Spent</div><div style="font-size:13px;font-weight:700;color:#FF7B7B;">₹11,230</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">translate: <span class="v">0 → ±10px drift</span></div>
+        <div class="mchip">scale: <span class="v">1 → 1.05 breathe</span></div>
+        <div class="mchip">duration: <span class="v">6–10s ease-in-out ∞</span></div>
+        <div class="mchip">blur: <span class="v">filter:blur(40px)</span></div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-card-label">Particle Burst — Goal Milestone. Click!</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+        <div class="particle-wrap" id="particle-wrap">
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="milestone-icon float-tick" id="milestone-icon">🏆</div>
+        </div>
+        <button class="morph-btn" onclick="triggerBurst()" style="background:var(--green);color:white;border-color:var(--green);">
+          🎉 Goal Reached!
+        </button>
+        <div style="font-size:11px;color:var(--muted);">Click button to trigger burst</div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">particles: <span class="v">8 × radial burst</span></div>
+        <div class="mchip">fly: <span class="v">translate + scale 0 → 0</span></div>
+        <div class="mchip">float: <span class="v">translateY ±6px 2.5s ∞</span></div>
+        <div class="mchip">icon: <span class="v">scale(0) rotate(-30) → in</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:40px;"></div>
+  <div class="screen-badge">Appears on — Home Balance Card · Goals Completion</div>
+  <div class="rationale">
+    <div class="rationale-title">Rationale</div>
+    <p>Ambient animations are the <strong>emotional layer</strong> of the app. The drifting orbs on the balance card create depth and a sense that money is alive and moving — appropriate for a financial tool where engagement is directly linked to motivation. The particle burst when a savings goal is reached is a deliberate <strong>celebration mechanic</strong> — backed by behavioural economics research showing that reward animations increase goal-completion rates by up to 30% in savings apps. These animations must never loop in a way that distracts from content — the orbs run at 6–10s periods, well below the threshold of conscious attention.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SECTION 7 — GESTURE-BASED
+═══════════════════════════════════════ -->
+<div class="section" id="sec-7">
+  <div class="section-label"><div class="num">7</div> Gesture-Based Animation</div>
+  <div class="section-title">Swipe · Pull-to-Refresh · Drag</div>
+  <div class="section-desc">Touch-first animations that map to physical gestures. Swipe left to delete a transaction, swipe right to quick-save. Pull down to refresh transaction data. Drag-to-reorder savings goals.</div>
+
+  <div class="demo-grid">
+    <div class="demo-card">
+      <div class="demo-card-label">Swipe Transaction — Drag or use buttons</div>
+      <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500;">← swipe left to delete · swipe right to save →</div>
+        <div style="position:relative;" id="swipe-container">
+          <div class="swipe-bg delete-bg" id="delete-bg" style="opacity:0;transition:opacity 0.2s;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            Delete
+          </div>
+          <div class="swipe-bg save-bg" id="save-bg" style="opacity:0;transition:opacity 0.2s;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            Save
+          </div>
+          <div class="swipe-item" id="swipe-item"
+            onmousedown="startSwipe(event)"
+            ontouchstart="startSwipe(event)">
+            <div style="width:42px;height:42px;border-radius:14px;background:#FFF0EB;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🍕</div>
+            <div>
+              <div style="font-size:14px;font-weight:600;color:var(--black);">Zomato — Biryani</div>
+              <div style="font-size:11px;color:var(--muted);font-weight:500;">Food · Today</div>
+            </div>
+            <div style="margin-left:auto;font-size:15px;font-weight:700;color:var(--black);">−₹420</div>
+          </div>
+        </div>
+        <!-- Demo buttons -->
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <button onclick="demoSwipe(-80)" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--red);background:var(--red-l);color:var(--red);font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">← Delete</button>
+          <button onclick="demoSwipe(80)" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--green);background:var(--green-l);color:var(--green);font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">Save →</button>
+          <button onclick="demoSwipe(0)" style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:white;color:var(--muted);font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">Reset</button>
+        </div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">translateX: <span class="v">drag follow, snap 0.3s</span></div>
+        <div class="mchip">threshold: <span class="v">60px trigger</span></div>
+        <div class="mchip">bg reveal: <span class="v">opacity fade</span></div>
+        <div class="mchip">haptic: <span class="v">vibrate(20ms)</span></div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-card-label">Pull-to-Refresh + Pinch Gesture</div>
+      <div style="display:flex;flex-direction:column;gap:20px;width:100%;align-items:center;">
+        <div class="pull-indicator" id="pull-indicator" onclick="triggerRefresh()">
+          <div class="pull-arrow" id="pull-arrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.85"/></svg>
+          </div>
+          <span id="pull-text">Pull to refresh</span>
+        </div>
+
+        <div style="background:var(--panel2);border-radius:16px;padding:20px;width:100%;">
+          <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Pinch to zoom chart</div>
+          <div class="pinch-demo">
+            <div class="pinch-finger"></div>
+            <div style="font-size:28px;">📊</div>
+            <div class="pinch-finger"></div>
+          </div>
+        </div>
+
+        <div style="background:var(--panel2);border-radius:16px;padding:16px;width:100%;">
+          <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Drag to reorder goals</div>
+          <div id="drag-list" style="display:flex;flex-direction:column;gap:6px;">
+            <div draggable="true" class="drag-item" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:grab;color:var(--black);" ondragstart="dragStart(event)" ondragover="dragOver(event)" ondrop="dragDrop(event)" ondragend="dragEnd(event)" data-idx="0">
+              <span style="color:var(--muted);font-size:14px;">⠿</span>
+              <span style="font-size:14px;">💻</span>
+              <span style="font-size:12px;font-weight:600;">MacBook Pro</span>
+              <span style="margin-left:auto;font-size:11px;color:var(--muted);">35%</span>
+            </div>
+            <div draggable="true" class="drag-item" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:grab;color:var(--black);" ondragstart="dragStart(event)" ondragover="dragOver(event)" ondrop="dragDrop(event)" ondragend="dragEnd(event)" data-idx="1">
+              <span style="color:var(--muted);font-size:14px;">⠿</span>
+              <span style="font-size:14px;">✈️</span>
+              <span style="font-size:12px;font-weight:600;">Goa Trip</span>
+              <span style="margin-left:auto;font-size:11px;color:var(--green);">On track</span>
+            </div>
+            <div draggable="true" class="drag-item" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:grab;color:var(--black);" ondragstart="dragStart(event)" ondragover="dragOver(event)" ondrop="dragDrop(event)" ondragend="dragEnd(event)" data-idx="2">
+              <span style="color:var(--muted);font-size:14px;">⠿</span>
+              <span style="font-size:14px;">🛡️</span>
+              <span style="font-size:12px;font-weight:600;">Emergency Fund</span>
+              <span style="margin-left:auto;font-size:11px;color:var(--amber);">25%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="motion-chips">
+        <div class="mchip">refresh spin: <span class="v">rotate ∞ 0.8s linear</span></div>
+        <div class="mchip">pinch fingers: <span class="v">translateX ±20px loop</span></div>
+        <div class="mchip">drag: <span class="v">HTML5 DnD + opacity 0.5</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:40px;"></div>
+  <div class="screen-badge">Appears on — Tracker · Goals · All Screens (pull-refresh)</div>
+  <div class="rationale">
+    <div class="rationale-title">Rationale</div>
+    <p>Gesture animations are the <strong>most mobile-native</strong> of all types. Swipe-to-delete mirrors iOS Mail and Android Gmail — patterns users already understand — reducing learning curve. The directional colour coding (red = delete, green = save) is unambiguous. Pull-to-refresh is the universal mobile pattern for data sync — the spinning arrow provides clear feedback that a network request is in progress. Drag-to-reorder on savings goals lets users <strong>prioritise what matters to them</strong> — a critical UX affordance for personal finance where goal hierarchy is deeply personal.</p>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:#111;color:white;padding:12px 20px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;z-index:9999;font-family:'Montserrat',sans-serif;"></div>
+
+<script>
+// ── NAVIGATION ──────────────────────────
+function switchSection(i) {
+  document.querySelectorAll('.section').forEach((s,idx) => {
+    s.classList.toggle('active', idx === i);
+  });
+  document.querySelectorAll('.nav-tab').forEach((t,idx) => {
+    t.classList.toggle('active', idx === i);
+  });
+  document.querySelectorAll('.overview-tile').forEach((t,idx) => {
+    t.classList.toggle('active-tile', idx === i - 1);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Re-trigger animations in section
+  setTimeout(() => {
+    if (i === 5) { animateCircle(); }
+    if (i === 2) { resetPlay(); }
+  }, 100);
+}
+
+// ── TOAST ──────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)';
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 2000);
+}
+
+// ── 1. SAVE BUTTON ──────────────────────
+let saved = false;
+function toggleSave() {
+  saved = !saved;
+  const btn = document.getElementById('save-btn');
+  const txt = document.getElementById('save-txt');
+  const icon = document.getElementById('save-icon');
+  btn.classList.toggle('saved', saved);
+  txt.textContent = saved ? 'Goal Saved!' : 'Save Goal';
+  if (saved) {
+    icon.setAttribute('fill', 'white');
+    createRipple(btn);
+    showToast('✓ Goal bookmarked!');
+  } else {
+    icon.setAttribute('fill', 'none');
+  }
+}
+function createRipple(btn) {
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  const size = Math.max(btn.offsetWidth, btn.offsetHeight);
+  r.style.cssText = `width:${size}px;height:${size}px;left:${btn.offsetWidth/2 - size/2}px;top:${btn.offsetHeight/2 - size/2}px;`;
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+}
+
+// ── TOGGLE ────────────────────────────
+function toggleSwitch(id, subId, onMsg, offMsg) {
+  const el = document.getElementById(id);
+  el.classList.toggle('on');
+  document.getElementById(subId).textContent = el.classList.contains('on') ? onMsg : offMsg;
+  showToast(el.classList.contains('on') ? '✓ ' + onMsg : offMsg);
+}
+
+// ── 2. PLAY/PAUSE ─────────────────────
+let playing = false;
+let progInterval = null;
+let progValue = 0;
+function togglePlay() {
+  playing = !playing;
+  const btn = document.getElementById('play-btn');
+  const lbl = document.getElementById('play-label');
+  const sub = document.getElementById('play-sub');
+  btn.classList.toggle('playing', playing);
+  if (playing) {
+    sub.textContent = 'Playing · ' + Math.floor(progValue / 60) + ':' + String(progValue % 60).padStart(2,'0');
+    progInterval = setInterval(() => {
+      progValue = Math.min(progValue + 1, 480);
+      const pct = (progValue / 480) * 100;
+      document.getElementById('lesson-prog').style.width = pct + '%';
+      const m = Math.floor(progValue/60), s = progValue % 60;
+      document.getElementById('prog-time').textContent = m + ':' + String(s).padStart(2,'0');
+      document.getElementById('play-sub').textContent = 'Playing · ' + m + ':' + String(s).padStart(2,'0');
+      if (progValue >= 480) { playing = false; btn.classList.remove('playing'); clearInterval(progInterval); sub.textContent = 'Completed! ✓'; showToast('+180 XP earned!'); }
+    }, 100);
+  } else {
+    clearInterval(progInterval);
+    sub.textContent = 'Paused · ' + Math.floor(progValue/60) + ':' + String(progValue%60).padStart(2,'0');
+  }
+}
+function resetPlay() {
+  playing = false;
+  clearInterval(progInterval);
+  progValue = 0;
+  document.getElementById('play-btn').classList.remove('playing');
+  document.getElementById('lesson-prog').style.width = '0%';
+  document.getElementById('prog-time').textContent = '0:00';
+  document.getElementById('play-sub').textContent = 'Tap to start · Lesson 3 of 5';
+}
+
+// ── 3. MORPH BUTTON ──────────────────
+let morphing = false;
+function triggerMorph() {
+  if (morphing) return;
+  morphing = true;
+  const btn = document.getElementById('morph-btn');
+  const txt = document.getElementById('morph-text');
+  const ico = document.getElementById('morph-icon');
+  // Loading
+  btn.classList.add('loading');
+  txt.textContent = 'Saving...';
+  ico.style.display = 'none';
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    btn.classList.add('success');
+    txt.textContent = 'Budget Updated!';
+    ico.style.display = '';
+    ico.innerHTML = '<polyline points="20 6 9 17 4 12" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    ico.setAttribute('stroke','white');
+    showToast('✓ Budget saved!');
+    setTimeout(() => {
+      btn.classList.remove('success');
+      txt.textContent = 'Add to Budget';
+      ico.innerHTML = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+      ico.setAttribute('stroke','currentColor');
+      morphing = false;
+    }, 2000);
+  }, 1800);
+}
+
+// ── 3. COUNTER ───────────────────────
+function animateCounter() {
+  const el = document.getElementById('counter-val');
+  const target = 18450;
+  const duration = 1200;
+  const start = performance.now();
+  function step(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(eased * target);
+    el.textContent = current.toLocaleString('en-IN');
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = '18,450';
+  }
+  el.textContent = '0';
+  requestAnimationFrame(step);
+}
+animateCounter();
+
+// ── 4. TILT ──────────────────────────
+function tiltCard(e) {
+  const card = document.getElementById('tilt-card');
+  const icon = document.getElementById('tilt-icon');
+  const rect = card.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const dx = (e.clientX - cx) / (rect.width / 2);
+  const dy = (e.clientY - cy) / (rect.height / 2);
+  card.style.transform = `perspective(600px) rotateY(${dx * 12}deg) rotateX(${-dy * 12}deg) scale(1.02)`;
+  icon.style.transform = `translate(${dx * 6}px, ${dy * 6}px) scale(1.1) rotate(-6deg)`;
+}
+function resetTilt() {
+  const card = document.getElementById('tilt-card');
+  const icon = document.getElementById('tilt-icon');
+  card.style.transform = '';
+  icon.style.transform = '';
+}
+
+// ── 5. CIRCLE ─────────────────────────
+function animateCircle() {
+  const fill = document.getElementById('circle-fill');
+  const lbl = document.getElementById('circle-label');
+  fill.style.strokeDashoffset = '251.2';
+  lbl.textContent = '0%';
+  setTimeout(() => {
+    fill.classList.add('animated');
+    fill.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)';
+    fill.style.strokeDashoffset = '75.36';
+    let n = 0;
+    const iv = setInterval(() => {
+      n = Math.min(n + 2, 70);
+      lbl.textContent = n + '%';
+      if (n >= 70) clearInterval(iv);
+    }, 24);
+  }, 100);
+}
+setTimeout(animateCircle, 500);
+
+// ── 6. PARTICLE BURST ─────────────────
+function triggerBurst() {
+  const wrap = document.getElementById('particle-wrap');
+  wrap.classList.remove('burst');
+  void wrap.offsetWidth;
+  wrap.classList.add('burst');
+  showToast('🎉 Goal complete! +200 XP');
+  setTimeout(() => wrap.classList.remove('burst'), 1000);
+}
+
+// ── 7. SWIPE ─────────────────────────
+let swipeStart = 0, swipeX = 0;
+function startSwipe(e) {
+  swipeStart = e.touches ? e.touches[0].clientX : e.clientX;
+  document.addEventListener('mousemove', doSwipe);
+  document.addEventListener('mouseup', endSwipe);
+  document.addEventListener('touchmove', doSwipe, { passive: true });
+  document.addEventListener('touchend', endSwipe);
+}
+function doSwipe(e) {
+  const x = e.touches ? e.touches[0].clientX : e.clientX;
+  swipeX = Math.max(-120, Math.min(120, x - swipeStart));
+  const item = document.getElementById('swipe-item');
+  const db = document.getElementById('delete-bg');
+  const sb = document.getElementById('save-bg');
+  item.style.transform = `translateX(${swipeX}px)`;
+  item.style.transition = 'none';
+  db.style.opacity = swipeX < -20 ? Math.min(1, Math.abs(swipeX) / 80) : 0;
+  sb.style.opacity = swipeX > 20  ? Math.min(1, swipeX / 80) : 0;
+}
+function endSwipe() {
+  document.removeEventListener('mousemove', doSwipe);
+  document.removeEventListener('mouseup', endSwipe);
+  document.removeEventListener('touchmove', doSwipe);
+  document.removeEventListener('touchend', endSwipe);
+  const item = document.getElementById('swipe-item');
+  item.style.transition = 'transform 0.3s cubic-bezier(.4,0,.2,1)';
+  if (swipeX < -60) { showToast('Transaction deleted'); }
+  else if (swipeX > 60) { showToast('✓ Transaction saved!'); }
+  demoSwipe(0);
+}
+function demoSwipe(x) {
+  const item = document.getElementById('swipe-item');
+  const db = document.getElementById('delete-bg');
+  const sb = document.getElementById('save-bg');
+  item.style.transition = 'transform 0.3s cubic-bezier(.4,0,.2,1)';
+  item.style.transform = `translateX(${x}px)`;
+  db.style.opacity = x < -20 ? Math.min(1, Math.abs(x) / 80) : 0;
+  sb.style.opacity = x > 20  ? Math.min(1, x / 80) : 0;
+  if (x !== 0) {
+    setTimeout(() => {
+      if (x < 0) showToast('Transaction deleted');
+      else showToast('✓ Transaction saved!');
+      setTimeout(() => demoSwipe(0), 400);
+    }, 300);
+  }
+}
+
+// ── 7. PULL-TO-REFRESH ───────────────
+let refreshing = false;
+function triggerRefresh() {
+  if (refreshing) return;
+  refreshing = true;
+  const arrow = document.getElementById('pull-arrow');
+  const txt = document.getElementById('pull-text');
+  arrow.classList.add('refreshing');
+  txt.textContent = 'Refreshing...';
+  setTimeout(() => {
+    arrow.classList.remove('refreshing');
+    txt.textContent = 'Pull to refresh';
+    refreshing = false;
+    showToast('Transactions synced ✓');
+  }, 2000);
+}
+
+// ── 7. DRAG-TO-REORDER ───────────────
+let dragSrc = null;
+function dragStart(e) { dragSrc = e.currentTarget; e.currentTarget.style.opacity = '0.5'; }
+function dragOver(e)  { e.preventDefault(); e.currentTarget.style.border = '1px solid var(--green)'; }
+function dragDrop(e)  {
+  e.preventDefault();
+  const list = document.getElementById('drag-list');
+  if (dragSrc !== e.currentTarget) {
+    const items = [...list.children];
+    const si = items.indexOf(dragSrc), di = items.indexOf(e.currentTarget);
+    if (si < di) list.insertBefore(dragSrc, e.currentTarget.nextSibling);
+    else          list.insertBefore(dragSrc, e.currentTarget);
+    showToast('Goals reordered!');
+  }
+}
+function dragEnd(e) {
+  document.querySelectorAll('.drag-item').forEach(el => {
+    el.style.opacity = ''; el.style.border = '1px solid var(--border)';
+  });
+  dragSrc = null;
+}
+
+// ── SCROLL REVEAL ────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); observer.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
